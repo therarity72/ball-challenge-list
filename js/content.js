@@ -5,11 +5,6 @@ import { round, score } from './score.js';
  */
 const dir = 'data';
 
-/**
- * List of verifiers (in lowercase) to exclude from the leaderboard
- */
-const excludedVerifiers = ['rabbitical', 'rabbatical'];
-
 export async function fetchList() {
     const listResult = await fetch(`${dir}/_list.json`);
     try {
@@ -62,25 +57,6 @@ export async function fetchLeaderboard() {
             return;
         }
 
-        // Verification (skip if verifier is in excludedVerifiers)
-        if (!excludedVerifiers.includes(level.verifier.toLowerCase())) {
-            const verifier = Object.keys(scoreMap).find(
-                (u) => u.toLowerCase() === level.verifier.toLowerCase(),
-            ) || level.verifier;
-            scoreMap[verifier] ??= {
-                verified: [],
-                completed: [],
-                progressed: [],
-            };
-            const { verified } = scoreMap[verifier];
-            verified.push({
-                rank: rank + 1,
-                level: level.name,
-                score: score(rank + 1, 100, level.percentToQualify),
-                link: level.verification,
-            });
-        }
-
         // Records
         level.records.forEach((record) => {
             const user = Object.keys(scoreMap).find(
@@ -129,4 +105,3 @@ export async function fetchLeaderboard() {
     // Sort by total score
     return [res.sort((a, b) => b.total - a.total), errs];
 }
-
